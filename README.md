@@ -116,6 +116,19 @@ already describes it):
 
 Node **v22.5+** is required (`node:sqlite` is built in) — the `engines` field in `package.json` enforces this on the host.
 
+### Vercel (multi-service)
+
+`vercel.json` at the repo root defines two services: the Vite `frontend`
+and the Express `backend` (entrypoint `src/server.js`, which exports the
+app instead of listening when `VERCEL=1`). Import the repo in Vercel with
+the **Services** preset — `/api/*` goes to the backend, everything else to
+the frontend. Set `JWT_SECRET` in the project's Environment Variables.
+
+Caveat: on Vercel the SQLite database lives in `/tmp` and does **not**
+persist — the demo account is re-seeded on cold start, but accounts and
+transactions created by users will not survive across instances. For
+persistent data, use the Render setup above.
+
 ### Option 2: Development Mode (Single Command, Hot Reload)
 Run both the backend (`--watch` on port 5000) and Vite frontend (port 5173) together from the project root:
 

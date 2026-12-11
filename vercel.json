@@ -1,0 +1,31 @@
+{
+    "rewrites": [
+        {
+            "destination": {
+                "service": "backend"
+            },
+            "source": "/api/(.*)"
+        },
+        {
+            "destination": {
+                "service": "frontend"
+            },
+            "source": "/(.*)"
+        }
+    ],
+    "services": {
+        "backend": {
+            "entrypoint": "src/server.js",
+            "root": "backend"
+        },
+        "frontend": {
+            "rewrites": [
+                {
+                    "destination": "/index.html",
+                    "source": "/(.*)"
+                }
+            ],
+            "root": "frontend"
+        }
+    }
+}
