@@ -84,7 +84,13 @@ function initializeSchema(db) {
 }
 
 function createDatabase(dbPath) {
-  const resolved = dbPath || process.env.DB_PATH || path.join(__dirname, '../../data/creditbridge.db');
+  const rawPath = dbPath || process.env.DB_PATH || path.join(__dirname, '../../data/creditbridge.db');
+  const resolved =
+    rawPath === ':memory:'
+      ? ':memory:'
+      : path.isAbsolute(rawPath)
+      ? rawPath
+      : path.resolve(__dirname, '../..', rawPath);
   ensureDirectory(resolved);
   const db = new DatabaseSync(resolved);
   initializeSchema(db);

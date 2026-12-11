@@ -1,4 +1,5 @@
-require('dotenv').config();
+const path = require('node:path');
+require('dotenv').config({ path: path.join(__dirname, '../../.env') });
 const bcrypt = require('bcryptjs');
 const { getDb, closeDb } = require('./database');
 const { generateDemoTransactions } = require('../utils/demoData');

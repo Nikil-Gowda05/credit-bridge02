@@ -1,3 +1,5 @@
+const fs = require('node:fs');
+const path = require('node:path');
 const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
@@ -14,7 +16,20 @@ const consentController = require('./controllers/consentController');
 function createApp() {
   const app = express();
 
-  app.use(helmet());
+  app.use(
+    helmet({
+      contentSecurityPolicy: {
+        directives: {
+          ...helmet.contentSecurityPolicy.getDefaultDirectives(),
+          'script-src': ["'self'"],
+          'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+          'font-src': ["'self'", 'https://fonts.gstatic.com', 'data:'],
+          'img-src': ["'self'", 'data:', 'blob:'],
+          'upgrade-insecure-requests': null,
+        },
+      },
+    })
+  );
   app.use(
     cors({
       origin: process.env.CLIENT_URL || 'http://localhost:5173',
@@ -36,6 +51,21 @@ function createApp() {
   app.get('/api/consent', authenticate, consentController.getConsent);
   app.put('/api/consent', authenticate, consentController.updateConsent);
   app.delete('/api/account', authenticate, consentController.deleteAccount);
+
+  // Return JSON 404 for unknown API endpoints
+  app.use('/api', (_req, res) => {
+    res.status(404).json({ error: 'API endpoint not found.' });
+  });
+
+  // Serve built frontend (merged single-server deployment) when frontend/dist exists
+  const frontendDistDir = path.resolve(__dirname, '../../frontend/dist');
+  const indexHtmlPath = path.join(frontendDistDir, 'index.html');
+  if (fs.existsSync(indexHtmlPath)) {
+    app.use(express.static(frontendDistDir));
+    app.get('*', (_req, res) => {
+      res.sendFile(indexHtmlPath);
+    });
+  }
 
   app.use((err, _req, res, _next) => {
     if (err && err.code === 'LIMIT_FILE_SIZE') {

@@ -88,17 +88,20 @@ npm install
 
 ## Running the Application
 
-Start both servers in separate terminals:
+### Option 1: Unified Single-Server Mode (Merged Frontend + Backend)
+Build the frontend once and serve both the React app and the Express API from a single server on **port 5000**:
 
-**Terminal 1 – Backend API (Port 5000):**
 ```bash
-cd backend
-npm run dev
+npm run build
+npm start
 ```
 
-**Terminal 2 – Frontend Dev Server (Port 5173):**
+Open `http://localhost:5000` in your browser.
+
+### Option 2: Development Mode (Single Command, Hot Reload)
+Run both the backend (`--watch` on port 5000) and Vite frontend (port 5173) together from the project root:
+
 ```bash
-cd frontend
 npm run dev
 ```
 
