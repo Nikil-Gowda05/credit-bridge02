@@ -2,6 +2,9 @@
   "name": "creditbridge",
   "version": "1.0.0",
   "private": true,
+  "engines": {
+    "node": ">=22.5"
+  },
   "description": "CreditBridge – Make Every Transaction Count (Unified Full-Stack Application)",
   "scripts": {
     "install:all": "npm --prefix backend install && npm --prefix frontend install",

@@ -1,0 +1,24 @@
+# Render deployment for CreditBridge (unified single-server app)
+# Vercel cannot host this app: it is a long-lived Express server with a
+# SQLite file database, not a static site or serverless functions.
+# Deploy it as a Render Web Service instead.
+services:
+  - type: web
+    name: creditbridge
+    env: node
+    plan: free
+    buildCommand: npm run setup
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DB_PATH
+        value: ./data/creditbridge.db
+    disk:
+      # DB_PATH is resolved relative to backend/, so the SQLite file lives
+      # at backend/data/creditbridge.db — the disk must mount there.
+      name: creditbridge-data
+      mountPath: /opt/render/project/src/backend/data
+      sizeGB: 1
